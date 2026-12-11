@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Launcher ix35</title>
+<meta name="claude:search" content="Launcher professionale per un tablet montato in auto, con orologio, pannello pressione pneumatici (TPMS) su vista dall’alto della vettura e pulsanti grandi per navigatore, musica e telefono. Stile cruscotto scuro con accento ambra e stati colorati per le gomme. Ogni pulsante può avere come sfondo una foto o un breve video scelto dal tablet. Simile a una home car-mode."> 
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9edf1;--panel:#fff;--ink:#16202b;--dim:#5d6a79;--amber:#b86e0a;--line:#d3dae2;--ok:#1f8a4c;--warn:#c47f00;--bad:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141b;--panel:#18212c;--ink:#e6ebf0;--dim:#8794a3;--amber:#f0a23a;--line:#27323f;--ok:#3ccf7a;--warn:#f0b43a;--bad:#ff5d4d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e141b;--panel:#18212c;--ink:#e6ebf0;--dim:#8794a3;--amber:#f0a23a;--line:#27323f;--ok:#3ccf7a;--warn:#f0b43a;--bad:#ff5d4d;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;display:grid;grid-template-columns:minmax(300px,36%) 1fr;gap:18px;padding:18px;user-select:none;-webkit-user-select:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.side{display:flex;flex-direction:column;gap:18px;min-height:0}
+.clock{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#time{font-size:clamp(54px,7vw,96px);font-weight:700;line-height:.9;font-variant-numeric:tabular-nums}
+#date{font-size:20px;color:var(--dim);text-align:right;text-transform:capitalize}
+.tpms{flex:1;display:flex;flex-direction:column;min-height:0}
+.tp-head{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:600}
+.tp-head small{font-weight:400;color:var(--dim);font-size:15px}
+.car{flex:1;display:grid;grid-template-columns:1fr 70px 1fr;grid-template-rows:1fr 1fr;gap:10px 14px;align-items:center;margin:14px 0}
+.body{grid-column:2;grid-row:1/3;height:100%;min-height:160px;border:2px solid var(--line);border-radius:28px 28px 18px 18px;position:relative}
+.body::before{content:"";position:absolute;left:10px;right:10px;top:22%;height:16%;border:2px solid var(--line);border-radius:8px 8px 3px 3px}
+.tyre{background:var(--bg);border-radius:10px;padding:10px 12px;border-left:5px solid var(--ok);cursor:pointer}
+.tyre.r{text-align:right;border-left:none;border-right:5px solid var(--ok)}
+.tyre .p{font-size:clamp(30px,3.4vw,42px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.tyre .p span{font-size:16px;font-weight:500;color:var(--dim);margin-left:3px}
+.tyre .t{font-size:15px;color:var(--dim)}
+.tyre.warn{border-color:var(--warn)}.tyre.warn .p{color:var(--warn)}
+.tyre.bad{border-color:var(--bad)}.tyre.bad .p{color:var(--bad)}
+.tp-foot{font-size:15px;color:var(--dim);display:flex;justify-content:space-between;gap:8px}
+.ctl{display:flex;gap:10px}
+button{font-family:inherit}
+.ctl button{flex:1;font-size:18px;font-weight:600;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);grid-template-rows:1fr;gap:14px;overflow:auto}
+.tile{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:var(--ink)}
+.tile .ico{width:46px;height:46px;padding:9px;border-radius:12px;background:var(--bg);stroke:var(--amber);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile b{font-size:26px;font-weight:600}.tile small{font-size:15px;color:var(--dim)}
+.tile:active{transform:scale(.98);border-color:var(--amber)}
+.tile:focus-visible,.tyre:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.del{display:none;position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:none;background:var(--bad);color:#fff;font-size:18px}
+.edit .del{display:block}.edit .tile{border-style:dashed}
+.tile{overflow:hidden}.tile .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.tile.has-media::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,0) 35%,rgba(0,0,0,.75));z-index:0}
+.tile>div,.tile>.ico{position:relative;z-index:1}.tile.has-media b,.tile.has-media small{color:#fff}
+.med,.medx{display:none;position:absolute;bottom:10px;right:10px;z-index:2;font-size:16px;font-weight:600;padding:8px 12px;border-radius:8px;border:none;background:var(--amber);color:#16202b}
+.medx{right:auto;left:10px;background:var(--panel);color:var(--ink)}.del{z-index:2}
+.edit .med,.edit .has-media .medx{display:block}
+.tile iframe.bg{border:0;pointer-events:none}.tile iframe.inter{pointer-events:auto}
+.tile>.ico{display:none!important}.tile>div{margin-top:auto}
+.tpbtn{font-family:inherit;font-size:16px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--amber);background:transparent;color:var(--amber)}.tpbtn.busy{opacity:.6}
+.btoff{margin-top:10px;width:100%;padding:10px;border:none;border-radius:8px;background:var(--bad);color:#fff;font-family:inherit;font-size:16px;font-weight:600}.btoff[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--panel);border:1px solid var(--amber);border-radius:10px;padding:12px 18px;font-size:18px;z-index:9}#toast:empty{display:none}
+#add{display:none;border-style:dashed;color:var(--dim);font-size:22px;align-items:center;justify-content:center}
+.edit #add{display:flex}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--amber);border-radius:14px;padding:22px;width:min(420px,92vw)}
+dialog h3{margin:0 0 6px;font-size:24px}
+dialog label{display:block;font-size:16px;margin:12px 0 4px;color:var(--dim)}
+dialog input{width:100%;font-size:22px;font-family:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+dialog .ctl{margin-top:18px}
+.primary{background:var(--amber)!important;color:#16202b!important;border-color:var(--amber)!important}
+.note{margin:6px 0;font-size:16px;color:var(--dim)}#tyMsg:empty{display:none}#tyMsg{color:var(--amber)}
+@media (max-width:760px){body{grid-template-columns:1fr;height:auto}}
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="panel clock"><div id="time">--:--</div><div id="date"></div></div>
+  <section class="panel tpms" aria-label="Pressione pneumatici">
+    <div class="tp-head"><span>Pressione pneumatici <small id="src">Valori inseriti a mano</small></span><button id="tpRead" class="tpbtn">Leggi ora</button></div>
+    <button id="btOff" class="btoff" hidden>Bluetooth spento: tocca per attivarlo</button>
+    <div class="car">
+      <div class="tyre" data-k="FL" tabindex="0"></div>
+      <div class="body" aria-hidden="true"></div>
+      <div class="tyre r" data-k="FR" tabindex="0"></div>
+      <div class="tyre" data-k="RL" tabindex="0"></div>
+      <div class="tyre r" data-k="RR" tabindex="0"></div>
+    </div>
+    <div class="tp-foot"><span id="target"></span><span id="upd"></span></div>
+  </section>
+  <div class="ctl"><button id="cfg">Soglie</button><button id="theme">Giorno/notte</button><button id="mode">Modifica</button></div>
+</aside>
+<main class="grid" id="grid"></main>
+<input type="file" id="pick" accept="image/*,video/*" hidden>
+<div id="toast" role="status"></div>
+
+<dialog id="dTyre"><h3 id="tyName"></h3>
+  <p class="note" id="tySens"></p>
+  <div class="ctl"><button id="tyPair">Associa sensore</button><button id="tyUnpair">Rimuovi sensore</button></div>
+  <p class="note" id="tyMsg" role="status"></p>
+  <label for="tp">Pressione (bar)</label><input id="tp" inputmode="decimal">
+  <label for="tt">Temperatura (°C, facoltativa)</label><input id="tt" inputmode="numeric">
+  <div class="ctl"><button data-close>Annulla</button><button class="primary" id="tySave">Salva</button></div></dialog>
+<dialog id="dCfg"><h3>Soglie pressione</h3>
+  <label for="cf">Pressione consigliata anteriore (bar)</label><input id="cf" inputmode="decimal">
+  <label for="cr">Pressione consigliata posteriore (bar)</label><input id="cr" inputmode="decimal">
+  <label for="ctol">Tolleranza avviso (bar)</label><input id="ctol" inputmode="decimal">
+  <div class="ctl"><button data-close>Annulla</button><button class="primary" id="cfSave">Salva</button></div></dialog>
+<dialog id="dApp"><h3>Nuova app</h3>
+  <label for="n">Nome</label><input id="n" placeholder="Radio Norba">
+  <label for="u">Indirizzo web</label><input id="u" placeholder="https://…" inputmode="url">
+  <div class="ctl"><button data-close>Annulla</button><button class="primary" id="apSave">Aggiungi</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const NAMES={FL:"Anteriore sinistro",FR:"Anteriore destro",RL:"Posteriore sinistro",RR:"Posteriore destro"};
+let cfg=load("ix35-cfg",{f:2.3,r:2.3,tol:0.2});
+let tp=load("ix35-tpms",{FL:{p:2.3,t:null},FR:{p:2.3,t:null},RL:{p:2.3,t:null},RR:{p:2.3,t:null},at:null});
+function fmt(n){return Number(n).toLocaleString("it-IT",{minimumFractionDigits:1,maximumFractionDigits:2})}
+function renderT(){
+ document.querySelectorAll(".tyre").forEach(el=>{
+  const k=el.dataset.k,v=tp[k],ref=k[0]==="F"?cfg.f:cfg.r,d=v.p-ref;
+  el.classList.remove("warn","bad");
+  if(Math.abs(d)>cfg.tol*2)el.classList.add("bad");else if(Math.abs(d)>cfg.tol)el.classList.add("warn");
+  el.innerHTML=`<div class="t">${NAMES[k]}</div><div class="p">${fmt(v.p)}<span>bar</span></div><div class="t">${v.t!=null?v.t+" °C":"—"}</div>`;
+ });
+ const ns=Object.keys(sens).length;$("src").textContent=ns?ns+"/4 sensori Bluetooth":"Valori inseriti a mano";
+ $("target").textContent=`Consigliata ${fmt(cfg.f)} / ${fmt(cfg.r)} bar`;
+ $("upd").textContent=tp.at?"Aggiornato "+new Date(tp.at).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+}
+let cur;
+document.querySelectorAll(".tyre").forEach(el=>{
+ const open=()=>{cur=el.dataset.k;$("tyName").textContent=NAMES[cur];$("tp").value=fmt(tp[cur].p);$("tt").value=tp[cur].t??"";showSens(cur);$("dTyre").showModal()};
+ el.onclick=open;el.onkeydown=e=>{if(e.key==="Enter")open()};
+});
+const num=s=>parseFloat(String(s).replace(",","."));
+$("tySave").onclick=()=>{const p=num($("tp").value);if(isNaN(p))return;const t=parseInt($("tt").value);
+ tp[cur]={p,t:isNaN(t)?null:t};tp.at=Date.now();store("ix35-tpms",tp);renderT();$("dTyre").close()};
+$("cfg").onclick=()=>{$("cf").value=fmt(cfg.f);$("cr").value=fmt(cfg.r);$("ctol").value=fmt(cfg.tol);$("dCfg").showModal()};
+$("cfSave").onclick=()=>{const f=num($("cf").value),r=num($("cr").value),tol=num($("ctol").value);
+ if([f,r,tol].some(isNaN))return;cfg={f,r,tol};store("ix35-cfg",cfg);renderT();$("dCfg").close()};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+
+const DEF=[
+ {n:"Mappe",u:"https://www.google.com/maps",s:"Navigazione"},
+ {n:"Waze",u:"https://waze.com/ul",s:"Traffico e autovelox"},
+ {n:"Spotify",u:"https://open.spotify.com",s:"Musica"},
+ {n:"Telefono",u:"tel:",s:"Chiamate"},
+ {n:"Radio",u:"https://www.raiplaysound.it",s:"Rai Radio"},
+ {n:"Meteo",u:"https://www.google.com/search?q=meteo",s:"Previsioni"}];
+let tiles=load("ix35-tiles2",DEF);
+const IC={map:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+ nav:'<path d="M3 11l18-8-8 18-2-8z"/>',
+ music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+ play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
+ phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+ radio:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-4M6 12h3M6 16h3"/><circle cx="15" cy="14" r="3"/>',
+ weather:'<circle cx="9" cy="9" r="3.5"/><path d="M9 2v1.5M2 9h1.5M4 4l1 1M14 4l-1 1M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.5A2.8 2.8 0 0 0 8 20z"/>',
+ fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
+ app:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'};
+function icon(t){const s=(t.u+" "+t.n).toLowerCase();
+ const k=/distribut|benzin|carbur|fuel/.test(s)?"fuel":/waze|navig/.test(s)?"nav":/maps|mappe/.test(s)?"map":/music\.youtube|youtube|video/.test(s)?"play":/spotify|music|musica|deezer|amazon/.test(s)?"music":/^tel:|telefon/.test(s)?"phone":/radio|raiplay|sound/.test(s)?"radio":/meteo|weather/.test(s)?"weather":"app";
+ return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>'}
+let dbp,urls=[],pickFor=null;
+function db(){return dbp??=new Promise((res,rej)=>{const r=indexedDB.open("ix35",1);r.onupgradeneeded=()=>r.result.createObjectStore("m");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function mget(k){try{const d=await db();return await new Promise(r=>{const q=d.transaction("m").objectStore("m").get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+async function mset(k,v){const d=await db();await new Promise((r,j)=>{const tx=d.transaction("m","readwrite");const s=tx.objectStore("m");v?s.put(v,k):s.delete(k);tx.oncomplete=r;tx.onerror=()=>j(tx.error)})}
+function toast(m){$("toast").textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").textContent="",3500)}
+async function shrink(f){const b=await createImageBitmap(f);const s=Math.min(1,900/Math.max(b.width,b.height));const c=document.createElement("canvas");c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext("2d").drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",.82))}
+$("pick").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!pickFor)return;
+ try{let blob;if(f.type.startsWith("video")){if(f.size>60e6){toast("Video troppo grande: usa una clip sotto i 60 MB.");return}blob=f}else blob=await shrink(f);
+  await mset(pickFor,blob);renderA();toast("Anteprima salvata.")}catch(err){toast("Impossibile salvare l’anteprima su questo tablet.")}};
+let pos=load("ix35-pos",null);
+function mapSrc(){return "https://maps.google.com/maps?q="+(pos?pos[0]+","+pos[1]+"&z=15":"Italia&z=6")+"&output=embed"}
+function liveSrc(t){if(!t)return null;const s=(t.u+" "+t.n).toLowerCase(),la=pos?pos[0]:41.9,lo=pos?pos[1]:12.5;let m;
+ if(/distribut|benzin|carbur/.test(s))return{src:"https://maps.google.com/maps?q=distributore+benzina+near+"+la+","+lo+"&z=13&output=embed"};
+ if(/waze/.test(s))return{src:"https://embed.waze.com/iframe?zoom=13&lat="+la+"&lon="+lo+"&pin=1"};
+ if(/maps|mappe/.test(s))return{src:mapSrc()};
+ if(/meteo|weather/.test(s))return{src:"https://embed.windy.com/embed2.html?lat="+la+"&lon="+lo+"&detailLat="+la+"&detailLon="+lo+"&zoom=8&level=surface&overlay=rain&menu=&message=true&marker=true&type=map&location=coordinates&metricWind=km%2Fh&metricTemp=%C2%B0C"};
+ if(m=t.u.match(/open\.spotify\.com\/(playlist|album|track|artist|show|episode)\/(\w+)/))return{src:"https://open.spotify.com/embed/"+m[1]+"/"+m[2],inter:1};
+ if(m=t.u.match(/(?:v=|youtu\.be\/)([\w-]{11})/))return{src:"https://www.youtube-nocookie.com/embed/"+m[1]+"?mute=1&playsinline=1",inter:1};
+ if(m=t.u.match(/list=([\w-]+)/))return{src:"https://www.youtube-nocookie.com/embed/videoseries?list="+m[1]+"&mute=1",inter:1};
+ return null}
+function addLive(a,l,i){const f=document.createElement("iframe");f.className="bg live"+(l.inter?" inter":"");f.src=l.src;f.dataset.i=i;f.title="Anteprima dal vivo";
+ f.allow="autoplay; encrypted-media; fullscreen; clipboard-write";if(!l.inter)f.tabIndex=-1;a.prepend(f);a.classList.add("has-media")}
+if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{const n=[+p.coords.latitude.toFixed(5),+p.coords.longitude.toFixed(5)];
+ if(!pos||Math.hypot(n[0]-pos[0],n[1]-pos[1])>0.002){pos=n;store("ix35-pos",pos);document.querySelectorAll("iframe.live:not(.inter)").forEach(f=>{const l=liveSrc(tiles[f.dataset.i]);if(l)f.src=l.src})}},()=>{},{enableHighAccuracy:true,maximumAge:30000});
+function layout(){const g=$("grid"),it=[...g.children].filter(x=>getComputedStyle(x).display!=="none");
+ it.forEach(x=>x.style.gridColumn="");g.style.setProperty("--cols",Math.max(1,it.length))}
+addEventListener("resize",()=>layout());
+function renderA(){
+ const g=$("grid");g.innerHTML="";urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+ let ch=false;tiles.forEach(t=>{if(!t.id){t.id="t"+Math.random().toString(36).slice(2,9);ch=true}});if(ch)store("ix35-tiles2",tiles);
+ tiles.forEach((t,i)=>{const a=document.createElement("a");a.className="tile";a.href=t.u;a.target="_blank";a.rel="noopener";
+  a.innerHTML=icon(t)+'<div><b></b><br><small></small></div><button class="del" aria-label="Rimuovi">✕</button><button class="med">Foto o video</button><button class="medx">Togli anteprima</button>';
+  a.querySelector("b").textContent=t.n;a.querySelector("small").textContent=t.s||"";
+  a.onclick=e=>{if(document.body.classList.contains("edit"))e.preventDefault()};
+  a.querySelector(".del").onclick=e=>{e.preventDefault();e.stopPropagation();tiles.splice(i,1);store("ix35-tiles2",tiles);mset(t.id,null).catch(()=>{});renderA()};
+  a.querySelector(".med").onclick=e=>{e.preventDefault();e.stopPropagation();pickFor=t.id;$("pick").click()};
+  a.querySelector(".medx").onclick=async e=>{e.preventDefault();e.stopPropagation();try{await mset(t.id,null)}catch(x){}renderA()};
+  mget(t.id).then(b=>{if(!b){const l=liveSrc(t);if(l)addLive(a,l,i);return}const u=URL.createObjectURL(b);urls.push(u);const v=b.type.startsWith("video");const m=document.createElement(v?"video":"img");
+   m.className="bg";m.src=u;m.alt="";if(v){m.muted=true;m.loop=true;m.autoplay=true;m.playsInline=true;m.setAttribute("playsinline","")}a.prepend(m);a.classList.add("has-media")});
+  g.appendChild(a)});
+ const b=document.createElement("button");b.id="add";b.className="tile";b.textContent="+ Aggiungi app";b.onclick=()=>$("dApp").showModal();g.appendChild(b);layout();
+}
+$("apSave").onclick=()=>{const n=$("n").value.trim();let u=$("u").value.trim();if(!n||!u)return;
+ if(!/^[a-z]+:/i.test(u))u="https://"+u;tiles.push({n,u,s:""});store("ix35-tiles2",tiles);renderA();$("dApp").close();$("n").value=$("u").value=""};
+$("mode").onclick=()=>{const on=document.body.classList.toggle("edit");$("mode").textContent=on?"Fatto":"Modifica";layout()};
+const root=document.documentElement;const th=load("ix35-theme",null);if(th)root.dataset.theme=th;
+$("theme").onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+ root.dataset.theme=dark?"light":"dark";store("ix35-theme",root.dataset.theme)};
+function tick(){const d=new Date();$("time").textContent=d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+ $("date").innerHTML=d.toLocaleDateString("it-IT",{weekday:"long"})+"<br>"+d.toLocaleDateString("it-IT",{day:"numeric",month:"long"})}
+let sens=load("ix35-sens",{});const bt=navigator.bluetooth;
+function showSens(k){const s=sens[k];$("tyMsg").textContent="";$("tyUnpair").hidden=!s;
+ $("tySens").textContent=s?"Sensore: "+s.name+(s.bat!=null?", batteria "+s.bat+"%":""):"Nessun sensore associato a questa gomma."}
+// Formato pubblicitario BLE dei sensori TPMS da valvola più diffusi: byte 6-9 pressione (Pa), 10-13 temperatura (centesimi di °C), 14 batteria %
+function parse(dv,id){if(!dv)return null;
+ // Sensori "BR" (app TPMSII): ID produttore = stato + batteria (decimi di V); dati = temperatura, pressione assoluta in decimi di psi (big endian), checksum
+ if(id!=null&&dv.byteLength>=3&&dv.byteLength<=6){const v=(id>>8)/10,psi=dv.getUint16(1,false)/10-14.7;
+  return{p:Math.max(0,Math.round(psi*0.0689476*100)/100),t:dv.getInt8(0),b:Math.max(0,Math.min(100,Math.round((v-2.1)/1.2*100)))}}
+ if(dv.byteLength<15)return null;return{p:Math.round(dv.getUint32(6,true)/1000)/100,t:Math.round(dv.getInt32(10,true)/100),b:dv.getUint8(14)}}
+const diag={};const dg=document.createElement("p");dg.className="note";dg.style.wordBreak="break-all";$("tySens").after(dg);
+const hex=dv=>[...new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)].map(b=>b.toString(16).padStart(2,"0")).join(" ");
+function showDiag(){const k=cur,s=sens[k],d=diag[k];dg.textContent=!s?"":!d?"Nessun segnale ricevuto finora da questo sensore.":
+ "Segnali ricevuti: "+d.n+". Ultimo dato: "+d.raw+(d.ok?"":" (formato non riconosciuto)")}
+setInterval(()=>{if($("dTyre").open)showDiag()},1000);
+async function watch(k,dev){dev.addEventListener("advertisementreceived",e=>{if(!sens[k]||sens[k].id!==dev.id)return;
+  const raw=[...e.manufacturerData].map(([id,dv])=>"0x"+id.toString(16).padStart(4,"0")+": "+hex(dv)).join(" | ")||"nessun dato del produttore";
+  let ok=false;for(const[id,dv]of e.manufacturerData){const r=parse(dv,id);if(r&&r.p>=0&&r.p<6)ok=true}
+  diag[k]={n:(diag[k]?.n||0)+1,raw,ok};
+  for(const[id,dv]of e.manufacturerData){const r=parse(dv,id);if(r&&r.p>=0&&r.p<6){tp[k]={p:r.p,t:r.t};tp.at=Date.now();sens[k].bat=r.b;store("ix35-tpms",tp);store("ix35-sens",sens);renderT();break}}});
+ await dev.watchAdvertisements()}
+$("tyPair").onclick=async()=>{const m=$("tyMsg"),k=cur;
+ if(!bt){m.textContent="Questo browser non supporta il Bluetooth web: usa Chrome su Android.";return}
+ try{const ids=[];for(let i=0;i<0x200;i++)if(i!==0x4c)ids.push(i);for(let i=0x1400;i<0x2200;i++)ids.push(i);ids.push(0xffff);
+  const dev=await bt.requestDevice({acceptAllDevices:true,optionalManufacturerData:ids});
+  if(!dev.watchAdvertisements){m.textContent="Per leggere i sensori attiva in Chrome: chrome://flags, voce “Experimental Web Platform features”, poi riprova.";return}
+  for(const o in sens)if(o!==k&&sens[o].id===dev.id)delete sens[o];
+  sens[k]={id:dev.id,name:dev.name||"Sensore senza nome"};store("ix35-sens",sens);renderT();showSens(k);
+  await watch(k,dev);m.textContent="Associato. In attesa del primo segnale: muovi l’auto o sgonfia/rigonfia leggermente per svegliare il sensore."}
+ catch(e){m.textContent=e.name==="NotFoundError"?"Nessun sensore selezionato.":e.name==="SecurityError"?"Bluetooth bloccato in questa vista: apri la pagina dal suo link a schermo intero.":"Errore: "+e.message}};
+$("tyUnpair").onclick=()=>{delete sens[cur];store("ix35-sens",sens);renderT();showSens(cur)};
+(async()=>{if(!bt||!bt.getDevices)return;try{const ds=await bt.getDevices();for(const k in sens){const d=ds.find(x=>x.id===sens[k].id);if(d)watch(k,d).catch(()=>{})}}catch(e){}})();
+// ---- Bluetooth sempre attivo e lettura continua dei sensori ----
+const live={};const _watch=watch;
+watch=async(k,dev)=>{live[k]=dev;if(!dev._w){dev._w=1;return _watch(k,dev)}if(!dev.watchingAdvertisements)await dev.watchAdvertisements()};
+async function btAvail(){if(window.Android&&Android.btOn)return Android.btOn();try{return bt&&bt.getAvailability?await bt.getAvailability():true}catch(e){return true}}
+async function btCheck(){const on=await btAvail();$("btOff").hidden=on;return on}
+$("btOff").onclick=()=>{if(window.Android&&Android.btEnable)Android.btEnable();else location.href="intent:#Intent;action=android.settings.BLUETOOTH_SETTINGS;end"};
+async function rewatch(){for(const k in live){const d=live[k];if(sens[k]&&sens[k].id===d.id&&!d.watchingAdvertisements){try{await d.watchAdvertisements()}catch(e){}}}}
+async function readNow(){const b=$("tpRead");if(b.classList.contains("busy"))return;
+ if(!(await btCheck())){toast("Il Bluetooth è spento: attivalo per leggere i sensori.");return}
+ if(!Object.keys(sens).length){toast("Nessun sensore associato: tocca una gomma per associarlo.");return}
+ if(!window.Android&&!Object.keys(live).length){toast("Chrome ha perso il collegamento ai sensori dopo il riavvio: riassociali dalla finestra della gomma.");return}
+ b.classList.add("busy");b.textContent="In ascolto…";const t0=tp.at||0;
+ if(window.Android&&Android.tpmsRestart)Android.tpmsRestart();else for(const k in live){try{await live[k].watchAdvertisements()}catch(e){}}
+ setTimeout(()=>{b.classList.remove("busy");b.textContent="Leggi ora";
+  toast((tp.at||0)>t0?"Pressioni aggiornate.":"Nessun dato nuovo: i sensori trasmettono soprattutto con l’auto in movimento.")},20000)}
+$("tpRead").onclick=readNow;
+window.onBt=on=>{$("btOff").hidden=on;if(on)rewatch()};
+if(bt&&bt.addEventListener)bt.addEventListener("availabilitychanged",e=>window.onBt(e.value));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){btCheck();rewatch()}});
+setInterval(()=>{btCheck();rewatch()},30000);btCheck();
+tick();setInterval(tick,10000);renderT();renderA();
+</script>
+</body>
+</html>
